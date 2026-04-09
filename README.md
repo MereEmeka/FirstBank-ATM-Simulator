@@ -27,7 +27,6 @@ How to Run
 3. Run the Application
    ```bash
    dotnet run
-
 --- LIVE DEMONSTRATION ---
 ![ATM Simulator Demo](https://github.com/user-attachments/assets/21fd9898-cd6a-421f-be9b-fde7086ba9c6)
 
