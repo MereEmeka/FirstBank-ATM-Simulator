@@ -35,7 +35,7 @@ public class AtmSessionService
             throw new Exception("Card is blocked. PLease contact your bank.");
         }
 
-        if(!BCrypt.Net.BCrypt.Verify(pin, card.HashedPin))
+        if (!BCrypt.Net.BCrypt.Verify(pin, card.HashedPin))
         {
             card.FailedAttempts++;
 
@@ -49,6 +49,12 @@ public class AtmSessionService
             //They would have 3 fresh trials.
 
             _cardRepo.UpdateCard(card);
+
+            if (card.isBlocked)
+            {
+                throw new Exception("Card is blocked due to too many failed attempts. Please contact your bank.");
+            }
+
             throw new Exception($"Invalid PIN. Attempt {card.FailedAttempts} of 3.");
         }
 
@@ -59,6 +65,20 @@ public class AtmSessionService
         CurrentAccount = _accountRepo.GetAccountById(card.AccountId);
 
         return true;
+    }
+
+    public void ChangePin(string cardNumber, string oldPin, string newPin)
+    {
+        var card = _cardRepo.GetCardByNumber(cardNumber);
+
+        if (card is null)
+            throw new Exception("Card not found.");
+
+        if (!BCrypt.Net.BCrypt.Verify(oldPin, card.HashedPin))
+            throw new Exception("Incorrect old PIN. Cannot change PIN.");
+
+        card.HashedPin = BCrypt.Net.BCrypt.HashPassword(newPin);
+        _cardRepo.UpdateCard(card);
     }
 
     public void Logout()

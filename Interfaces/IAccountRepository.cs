@@ -10,11 +10,14 @@ public interface IAccountRepository
     /// This manages the Customer's Account
     /// </summary>
     BankAccount? GetAccountById(Guid accountId);
-    void UpdateAccount(BankAccount account);
+
+    //Allows searching for an account by its account number
+    BankAccount? GetAccountByAccountNumber(string accountNumber);
 
     /// <summary>
     /// This mannages the Physical ATM Machine's Cash
     /// </summary>
+    void UpdateAccount(BankAccount account);
     decimal GetAtmCashReserve();
     void DeductAtmCashReserve(decimal amount);
 }

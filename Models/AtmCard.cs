@@ -8,7 +8,7 @@ namespace FirstBank.ATM.Models;
         /// This are the Immutable properties that cannot be changed after initialization
         /// </summary>
         public string CardNumber { get; init; } = string.Empty;
-        public string HashedPin { get; init; } = string.Empty;
+        public string HashedPin { get; set; } = string.Empty;
         public Guid AccountId { get; init; }
 
         /// <summary>

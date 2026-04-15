@@ -34,6 +34,43 @@ public class InMemoryAtmRepository : IAtmCardRepository, IAccountRepository
 
         _accounts.Add(account);
         _cards.Add(card);
+
+        var account2 = new BankAccount
+        {
+            AccountId = Guid.NewGuid(),
+            AccountHolderName = "Balogun Testimony",
+            AccountNumber = "9876543210",
+            Balance = 150000m
+        };
+
+        var card2 = new AtmCard
+        {
+            CardNumber = "5555666677778888",
+            // The Rule is to never store plain text PINs. It is compulsory to hash part of it
+            HashedPin = BCrypt.Net.BCrypt.HashPassword("4321", 12),
+            AccountId = account2.AccountId
+        };
+
+        _accounts.Add(account2);
+        _cards.Add(card2);
+
+        var account3 = new BankAccount
+        {
+            AccountId = Guid.NewGuid(),
+            AccountHolderName = "Audu Menduas",
+            AccountNumber = "1234567899",
+            Balance = 100000m
+        };
+
+        var card3 = new AtmCard
+        {
+            CardNumber = "9999000011112222",
+            HashedPin = BCrypt.Net.BCrypt.HashPassword("0000", 12),
+            AccountId = account3.AccountId
+        };
+
+        _accounts.Add(account3);
+        _cards.Add(card3);
     }
 
     //IAtmCardRepository Methods
@@ -52,6 +89,11 @@ public class InMemoryAtmRepository : IAtmCardRepository, IAccountRepository
     public BankAccount? GetAccountById(Guid accountId)
     {
         return _accounts.FirstOrDefault(a => a.AccountId == accountId);
+    }
+
+    public BankAccount? GetAccountByAccountNumber(string accountNumber)
+    {
+        return _accounts.FirstOrDefault(a => a.AccountNumber == accountNumber);
     }
 
     public void UpdateAccount(BankAccount account)

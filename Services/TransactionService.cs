@@ -24,6 +24,10 @@ public class TransactionService
         if (amount < 500m)
             throw new ArgumentException($"Minimum withdrawal amount is {500:N2}");
 
+        //Amount cannot be Negative
+        if (amount < 0)
+            throw new ArgumentException($"Amount cannot be negative");
+
         //Maximum amount Per Transaction
         if(amount > 150000m)
             throw new ArgumentException($"Maximum withdrawal per transaction is {150000:N2}");
@@ -73,5 +77,34 @@ public class TransactionService
 
         //This updates the database
         _accountRepo.UpdateAccount(account);
+    }
+
+    public void Transfer(BankAccount sourceAccount, string destinationAccountNumber, decimal amount)
+    {
+        if (amount <= 0)
+            throw new ArgumentException("Transfer amount must be greater than zero.");
+
+        if (sourceAccount.AccountNumber == destinationAccountNumber)
+            throw new ArgumentException("Cannot transfer money to the same account.");
+
+        var destinationAccount = _accountRepo.GetAccountByAccountNumber(destinationAccountNumber);
+
+        if (destinationAccount is null)
+            throw new InvalidOperationException("Destination account not found.");
+
+        sourceAccount.Balance -= amount;
+        destinationAccount.Balance += amount;
+
+        sourceAccount.TransactionHistory.Add(new AtmTransaction
+        {
+            AccountId = sourceAccount.AccountId,
+            Amount = amount,
+            Type = TransactionType.Transfer,
+            BalanceAfterTransaction = sourceAccount.Balance
+        });
+
+        _accountRepo.UpdateAccount(sourceAccount);
+        _accountRepo.UpdateAccount(destinationAccount);
+
     }
 }
